@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Tugas Mahasiswa & Pelajar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #cbebff 100%);
+            min-height: 100vh;
+        }
+
+        /* Animasi Masuk */
+        .fade-in-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Input File Kustom */
+        .file-drop-area {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border: 2px dashed #93c5fd;
+            border-radius: 1rem;
+            padding: 2rem;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+            cursor: pointer;
+        }
+        .file-drop-area:hover, .file-drop-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        /* Animasi Notifikasi (Toast) */
+        .toast {
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Animasi Loading */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3"></div>
+
+    <!-- Kartu Utama -->
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden fade-in-up border border-blue-50">
+        <div class="px-8 pt-8 pb-6">
+            
+            <!-- Header & Logo -->
+            <div class="text-center mb-8">
+                <img src="https://arafx.vercel.app/logo.png" alt="Logo Sekolah" class="mx-auto h-20 w-auto mb-4 hover:scale-110 transition-transform duration-300 drop-shadow-md">
+                <h1 class="text-2xl font-bold text-gray-800">Pengumpulan Tugas</h1>
+                <p class="text-sm text-gray-500 mt-2">Silakan isi formulir dan unggah tugasmu di sini dengan benar.</p>
+            </div>
+
+            <!-- Formulir -->
+            <form id="tugasForm" class="space-y-5">
+                
+                <!-- Input Judul Tugas -->
+                <div>
+                    <label for="judul" class="block text-sm font-semibold text-gray-700 mb-1">Judul Tugas</label>
+                    <input type="text" id="judul" name="judul" required placeholder="Contoh: Matematika Bab 2" 
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200 text-gray-700 text-sm">
+                </div>
+
+                <!-- Input Deadline -->
+                <div>
+                    <label for="deadline" class="block text-sm font-semibold text-gray-700 mb-1">Deadline Tugas</label>
+                    <input type="date" id="deadline" name="deadline" required 
+                           class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200 text-gray-700 text-sm">
+                </div>
+
+                <!-- Input File -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Upload File Tugas</label>
+                    <div class="file-drop-area" id="dropArea">
+                        <svg class="w-10 h-10 text-blue-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <span class="text-sm font-medium text-gray-600" id="file-name">Pilih atau tarik file ke sini</span>
+                        <span class="text-xs text-gray-400 mt-1">PDF, DOCX, JPG (Maks. 5MB)</span>
+                        <input type="file" id="fileInput" class="file-input" required>
+                    </div>
+                </div>
+
+                <!-- Tombol Kirim -->
+                <button type="submit" id="btnSubmit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-blue-300 flex justify-center items-center">
+                    <span id="btnText">Kirim Tugas Sekarang</span>
+                </button>
+            </form>
+            
+        </div>
+        <div class="bg-gray-50 px-8 py-4 text-center border-t border-gray-100">
+            <p class="text-xs text-gray-400">Pastikan file yang diunggah tidak melebihi batas ukuran.</p>
+        </div>
+    </div>
+
+    <script>
+        /* =======================================================
+           KONFIGURASI URL GOOGLE APPS SCRIPT
+           ======================================================= */
+        // GANTI URL DI BAWAH INI DENGAN URL WEB APP MILIKMU!
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwNlvNqiu4F5P-vfugjBBEcvZkfJFr5WtxSFfWnjBYvhFJeKem9hNyUQ_PEer-o9oEtxg/exec'; 
+        
+        const form = document.getElementById('tugasForm');
+        const fileInput = document.getElementById('fileInput');
+        const fileNameDisplay = document.getElementById('file-name');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnText = document.getElementById('btnText');
+        const toastContainer = document.getElementById('toast-container');
+        const dropArea = document.getElementById('dropArea');
+
+        let dataFile = { base64: null, name: null, mime: null };
+
+        // Efek Hover pada area drag & drop
+        fileInput.addEventListener('dragenter', () => dropArea.classList.add('dragover'));
+        fileInput.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+        fileInput.addEventListener('drop', () => dropArea.classList.remove('dragover'));
+
+        // Handle File yang dipilih
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                // Validasi ukuran (Maks 5MB agar tidak error di Google Script)
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Gagal: Ukuran file melebihi 5MB!', 'error');
+                    fileInput.value = '';
+                    fileNameDisplay.textContent = 'Pilih atau tarik file ke sini';
+                    return;
+                }
+
+                fileNameDisplay.textContent = file.name;
+                fileNameDisplay.classList.add('text-blue-600');
+                dataFile.name = file.name;
+                dataFile.mime = file.type || 'application/octet-stream';
+
+                // Konversi file ke Base64
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    // Mengambil hanya string base64-nya saja
+                    dataFile.base64 = event.target.result.split(',')[1];
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Handle Submit Form
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (SCRIPT_URL.includes('AKfycbz_XXXXX')) {
+                showToast('Error: SCRIPT_URL belum diganti dengan milikmu!', 'error');
+                return;
+            }
+
+            if (!dataFile.base64) {
+                showToast('Error: File belum selesai diproses, coba lagi.', 'error');
+                return;
+            }
+
+            // Ubah tampilan tombol menjadi loading
+            const originalText = btnText.innerHTML;
+            btnText.innerHTML = '<div class="loader"></div> Mengirim...';
+            btnSubmit.disabled = true;
+            btnSubmit.classList.add('opacity-70', 'cursor-not-allowed');
+
+            // Siapkan Data
+            const payload = {
+                judul: document.getElementById('judul').value,
+                deadline: document.getElementById('deadline').value,
+                fileName: dataFile.name,
+                mimeType: dataFile.mime,
+                fileBase64: dataFile.base64
+            };
+
+            try {
+                // Menggunakan POST dengan content-type text/plain untuk menghindari CORS error
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    showToast('Hore! Tugas berhasil dikirim.', 'success');
+                    // Reset Form
+                    form.reset();
+                    fileNameDisplay.textContent = 'Pilih atau tarik file ke sini';
+                    fileNameDisplay.classList.remove('text-blue-600');
+                    dataFile = { base64: null, name: null, mime: null };
+                } else {
+                    showToast('Gagal: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast('Terjadi kesalahan jaringan atau server. Coba lagi.', 'error');
+            } finally {
+                // Kembalikan tampilan tombol
+                btnText.innerHTML = originalText;
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        });
+
+        // Fungsi Memunculkan Notifikasi (Toast)
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            const isSuccess = type === 'success';
+            
+            toast.className = `toast flex items-center w-full max-w-xs p-4 text-white rounded-xl shadow-lg ${isSuccess ? 'bg-emerald-500' : 'bg-rose-500'}`;
+            
+            const icon = isSuccess 
+                ? '<svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+                : '<svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+
+            toast.innerHTML = `${icon}<div class="text-sm font-medium">${message}</div>`;
+            
+            toastContainer.appendChild(toast);
+
+            // Trigger animasi masuk
+            setTimeout(() => toast.classList.add('show'), 10);
+
+            // Hapus otomatis setelah 4 detik
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 400); // Tunggu animasi selesai baru dihapus
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
